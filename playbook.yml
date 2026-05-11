@@ -1,0 +1,9 @@
+---
+- name: Manage Wazuh Deployment
+  hosts: all
+  gather_facts: yes
+  become: yes
+
+  roles:
+    - role: deploy_agent
+      tags: redhat

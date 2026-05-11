@@ -1,0 +1,14 @@
+---
+- name: Enable and Start RedHat Wazuh Agent
+  ansible.builtin.service:
+    name: wazuh-agent
+    state: started
+    enabled: true
+
+
+- name: Enable and Start Windows Wazuh Agent
+  ansible.builtin.shell: |
+    Start-Service -Name wazuh-agent
+    Set-Service -Name wazuh-agent -StartupType Automatic
+  args:
+    executable: pwsh

@@ -1,0 +1,52 @@
+---
+- name: Opening Ports for Wazuh Server
+  ansible.builtin.firewalld:
+    port: "{{ item }}"
+    permanent: yes
+    state: enabled
+  loop:
+    - 1514/tcp
+    - 1515/tcp
+    - 443/tcp
+  notify: Reload firewalld
+
+- name: Create /opt/wazuh directory
+  ansible.builtin.file:
+    path: /opt/wazuh
+    state: directory
+
+- name: Copy Wazuh Installer to the server
+  copy:
+    src: wazuh-install.sh
+    dest: /opt/wazuh/wazuh-install.sh
+    mode: '0755'
+
+- name: Copy Offline Packages to the server
+  copy:
+    src: wazuh-offline.tar.gz
+    dest: /opt/wazuh/wazuh-offline.tar.gz
+    mode: '0755'
+
+- name: Create configuration file for Wazuh deployment
+  template:
+    src: config.yml.j2
+    dest: /opt/wazuh/config.yml
+
+- name: Generate Wazuh Certificate Files
+  ansible.builtin.shell: |
+    tar -xzf wazuh-offline.tar.gz -C /opt/wazuh
+    ./wazuh-install.sh -g
+  args:
+    chdir: /opt/wazuh
+
+- name: Extract Wazuh Install Files
+  ansible.builtin.shell: |
+    tar -xzf wazuh-install-files.tar -C /opt/wazuh
+  args:
+    chdir: /opt/wazuh
+
+- name: Install Wazuh Server
+  ansible.builtin.shell: |
+    bash wazuh-install.sh --offline-installation -a
+  args:
+    chdir: /opt/wazuh

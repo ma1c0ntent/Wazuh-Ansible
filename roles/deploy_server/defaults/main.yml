@@ -1,0 +1,7 @@
+---
+wazuh_indexer_name: node-1
+wazuh_indexer_ip: 127.0.0.1
+wazuh_manager_name: wazuh-1
+wazuh_manager_ip: 127.0.0.1
+wazuh_dashboard_name: dashboard
+wazuh_dashboard_ip: 127.0.0.1

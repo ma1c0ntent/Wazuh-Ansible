@@ -1,0 +1,16 @@
+---
+- name: Remove Windows Wazuh Agent
+  ansible.builtin.shell: |
+    Stop-Service -Name wazuh-agent
+    Set-Service -Name wazuh-agent -StartupType Disabled
+    msiexec /x "C:\Program Files (x86)\ossec-agent\wazuh-agent-4.14.5-1.msi" /qn
+  args:
+    executable: pwsh
+  tags: windows
+
+- name: Remove RedHat Wazuh Agent
+  ansible.builtin.shell: |
+    systemctl stop wazuh-agent
+    systemctl disable wazuh-agent
+    rpm -e wazuh-agent
+  tags: redhat

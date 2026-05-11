@@ -1,0 +1,60 @@
+---
+
+- name: Find RedHat Wazuh Agent Package
+  ansible.builtin.find:
+    paths: "{{ role_path }}/files/"
+    patterns: "*.rpm"
+  when: ansible_facts['os_family'] == "RedHat"
+  register: found_packages
+  delegate_to: localhost
+  become: false
+  tags: redhat
+
+- name: Find Windows Wazuh Agent Package
+  ansible.builtin.find:
+    paths: "{{ role_path }}/files/"
+    patterns: "*.msi"
+  when: ansible_facts['os_family'] == "Windows"
+  register: found_packages
+  delegate_to: localhost
+  become: false
+  tags: windows
+
+- name: Copy Wazuh Agent Package
+  ansible.builtin.copy:
+    src: "{{ found_packages.files[0].path }}"
+    dest: "/tmp/{{ found_packages.files[0].path | basename }}"
+    mode: '0744'
+  when: ansible_facts['os_family'] == "RedHat"
+  tags: redhat
+
+
+- name: Copy Wazuh Agent Package
+  ansible.builtin.copy:
+    src: "{{ found_packages.files[0].path }}"
+    dest: "C:\\Temp\\{{ found_packages.files[0].path | basename }}"
+  when: ansible_facts['os_family'] == "Windows"
+  tags: windows
+  args:
+    executable: pwsh
+
+- name: Install Wazuh Agent
+  ansible.builtin.shell: |
+    rpm -ihv /tmp/{{ found_packages.files[0].path | basename }}
+  args:
+    chdir: /tmp
+  environment:
+    WAZUH_MANAGER: "{{ wazuh_manager_address }}"
+    WAZUH_AGENT_NAME: "{{ inventory_hostname }}"
+  when: ansible_facts['os_family'] == "RedHat"
+  notify: Enable and Start RedHat Wazuh Agent
+  tags: redhat
+
+- name: Install Wazuh Agent
+  ansible.builtin.shell: |
+    msiexec /i "C:\Temp\{{ found_packages.files[0].path | basename }}" /qn WAZUH_MANAGER="{{ wazuh_manager_address }}" WAZUH_AGENT_NAME="{{ inventory_hostname }}"
+  args:
+    executable: pwsh
+  when: ansible_facts['os_family'] == "Windows"
+  notify: Enable and Start Windows Wazuh Agent
+  tags: windows

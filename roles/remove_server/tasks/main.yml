@@ -1,0 +1,22 @@
+---
+- name: Uninstall Wazuh Server
+  ansible.builtin.shell: |
+    bash wazuh-install.sh --uninstall
+  args:
+    chdir: /opt/wazuh
+
+- name: Remove Wazuh Installation Directory
+  ansible.builtin.file:
+    path: /opt/wazuh
+    state: absent
+  
+- name: Closing Ports for Wazuh Server
+  ansible.builtin.firewalld:
+    port: "{{ item }}"
+    permanent: yes
+    state: disabled
+  loop:
+    - 1514/tcp
+    - 1515/tcp
+    - 443/tcp
+  notify: Reload firewalld
